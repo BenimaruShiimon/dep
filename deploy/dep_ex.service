@@ -1,0 +1,29 @@
+[Unit]
+Description=My Spring Boot Application Service
+After=network.target
+# Убедитесь, что Nginx запущен до этого сервиса, если это важно
+# After=nginx.service
+# Wants=nginx.service
+
+[Service]
+User=admin
+
+WorkingDirectory=/dep_ex/deploy
+
+ExecStart=/usr/bin/docker run --rm \
+  --name myapp \
+  -v /opt/myapp/logs:/tmp \
+  -p 8092:8092 \
+  my-spring-app:latest
+
+ExecStop=/usr/bin/docker stop -t 10 myapp
+
+Restart=on-failure
+RestartSec=10
+
+LimitNOFILE=4096
+LimitNPROC=2048
+TasksMax=infinity
+
+[Install]
+WantedBy=multi-user.target
